@@ -1,0 +1,10 @@
+bin/
+out/
+build/
+.vs/
+*.obj
+*.exe
+*.dll
+*.lib
+*.exp
+*.code-workspace
