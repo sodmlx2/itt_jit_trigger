@@ -10,28 +10,28 @@ Existe uma separação fundamental entre **dois componentes distintos** dentro d
 | **JIT Profiling Agent** | `jitprofiling.c` | `INTEL_JIT_PROFILER64` / `32` | **Não é consumido pelo OpenCV Core**. O OpenCV não exporta `iJIT_NotifyEvent` e não chama este arquivo internamente. |
 
 ```
-                               ┌─────────────────────────────────────────────────────────┐
-                               │               OpenCV (3rdparty/ittnotify)               │
-                               └──────────────────────────┬──────────────────────────────┘
-                                                          │
-                              ┌───────────────────────────┴───────────────────────────────┐
-                              ▼                                                           ▼
-             ┌─────────────────────────────────┐                           ┌─────────────────────────────────┐
-             │       ittnotify_static.c        │                           │         jitprofiling.c          │
-             │   (ITT Tracing / Notify API)    │                           │      (JIT Profiling Agent)      │
-             └────────────────┬────────────────┘                           └────────────────┬────────────────┘
-                              │                                                             │
-                              ▼                                                             ▼
-             ┌─────────────────────────────────┐                           ┌─────────────────────────────────┐
-             │  Embutido em opencv_core510.dll │                           │ Apenas em ittnotify.lib estático│
-             │  Acionado por CV_TRACE_FUNCTION │                           │ Não exportado pelo opencv_core  │
-             └────────────────┬────────────────┘                           └────────────────┬────────────────┘
-                              │                                                             │
-                              ▼                                                             ▼
-             ┌─────────────────────────────────┐                           ┌─────────────────────────────────┐
-             │    Lê: INTEL_LIBITTNOTIFY64     │                           │    Lê: INTEL_JIT_PROFILER64     │
-             │     Chama: LoadLibraryA()       │                           │    Chama: LoadLibraryExA()      │
-             └─────────────────────────────────┘                           └─────────────────────────────────┘
+                   ┌─────────────────────────────────────────────────────────┐
+                   │               OpenCV (3rdparty/ittnotify)               │
+                   └──────────────────────────┬──────────────────────────────┘
+                                              │
+                              ┌───────────────┴───────────────────────────────┐
+                              ▼                                               ▼
+             ┌─────────────────────────────────┐                 ┌─────────────────────────────────┐
+             │       ittnotify_static.c        │                 │         jitprofiling.c          │
+             │   (ITT Tracing / Notify API)    │                 │      (JIT Profiling Agent)      │
+             └────────────────┬────────────────┘                 └────────────────┬────────────────┘
+                              │                                                   │
+                              ▼                                                   ▼
+             ┌─────────────────────────────────┐                 ┌─────────────────────────────────┐
+             │  Embutido em opencv_core510.dll │                 │ Apenas em ittnotify.lib estático│
+             │  Acionado por CV_TRACE_FUNCTION │                 │ Não exportado pelo opencv_core  │
+             └────────────────┬────────────────┘                 └────────────────┬────────────────┘
+                              │                                                   │
+                              ▼                                                   ▼
+             ┌─────────────────────────────────┐                 ┌─────────────────────────────────┐
+             │    Lê: INTEL_LIBITTNOTIFY64     │                 │    Lê: INTEL_JIT_PROFILER64     │
+             │     Chama: LoadLibraryA()       │                 │    Chama: LoadLibraryExA()      │
+             └─────────────────────────────────┘                 └─────────────────────────────────┘
 ```
 
 ## Executaveis de exemplo
