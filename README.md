@@ -1,4 +1,4 @@
-## 1. Visão Geral da Arquitetura: Os Dois Subsistemas ITT no OpenCV
+## 1. Os Dois Subsistemas ITT no OpenCV
 
 O Intel Instrumentation and Tracing Technology (ITT) API é incorporado ao código-fonte do OpenCV (em `3rdparty/ittnotify`) para permitir coleta de métricas e profiling com ferramentas como o **Intel VTune Profiler**.
 
@@ -10,28 +10,28 @@ Existe uma separação fundamental entre **dois componentes distintos** dentro d
 | **JIT Profiling Agent** | `jitprofiling.c` | `INTEL_JIT_PROFILER64` / `32` | **Não é consumido pelo OpenCV Core**. O OpenCV não exporta `iJIT_NotifyEvent` e não chama este arquivo internamente. |
 
 ```
-                               ┌─────────────────────────────────────────────────────────────┐
-                               │                 OpenCV (3rdparty/ittnotify)                 │
-                               └──────────────────────────────┬──────────────────────────────┘
-                                                              │
-                              ┌───────────────────────────────┴───────────────────────────────┐
-                              ▼                                                               ▼
-             ┌─────────────────────────────────┐                             ┌─────────────────────────────────┐
-             │       ittnotify_static.c        │                             │         jitprofiling.c          │
-             │   (ITT Tracing / Notify API)    │                             │      (JIT Profiling Agent)      │
-             └────────────────┬────────────────┘                             └────────────────┬────────────────┘
-                              │                                                               │
-                              ▼                                                               ▼
-             ┌─────────────────────────────────┐                             ┌─────────────────────────────────┐
-             │  Embutido em opencv_core510.dll │                             │ Apenas em ittnotify.lib estático│
-             │  Acionado por CV_TRACE_FUNCTION │                             │ Não exportado pelo opencv_core  │
-             └────────────────┬────────────────┘                             └────────────────┬────────────────┘
-                              │                                                               │
-                              ▼                                                               ▼
-             ┌─────────────────────────────────┐                             ┌─────────────────────────────────┐
-             │    Lê: INTEL_LIBITTNOTIFY64     │                             │    Lê: INTEL_JIT_PROFILER64     │
-             │     Chama: LoadLibraryA()       │                             │    Chama: LoadLibraryExA()      │
-             └─────────────────────────────────┘                             └─────────────────────────────────┘
+                               ┌─────────────────────────────────────────────────────────┐
+                               │               OpenCV (3rdparty/ittnotify)               │
+                               └──────────────────────────┬──────────────────────────────┘
+                                                          │
+                              ┌───────────────────────────┴───────────────────────────────┐
+                              ▼                                                           ▼
+             ┌─────────────────────────────────┐                           ┌─────────────────────────────────┐
+             │       ittnotify_static.c        │                           │         jitprofiling.c          │
+             │   (ITT Tracing / Notify API)    │                           │      (JIT Profiling Agent)      │
+             └────────────────┬────────────────┘                           └────────────────┬────────────────┘
+                              │                                                             │
+                              ▼                                                             ▼
+             ┌─────────────────────────────────┐                           ┌─────────────────────────────────┐
+             │  Embutido em opencv_core510.dll │                           │ Apenas em ittnotify.lib estático│
+             │  Acionado por CV_TRACE_FUNCTION │                           │ Não exportado pelo opencv_core  │
+             └────────────────┬────────────────┘                           └────────────────┬────────────────┘
+                              │                                                             │
+                              ▼                                                             ▼
+             ┌─────────────────────────────────┐                           ┌─────────────────────────────────┐
+             │    Lê: INTEL_LIBITTNOTIFY64     │                           │    Lê: INTEL_JIT_PROFILER64     │
+             │     Chama: LoadLibraryA()       │                           │    Chama: LoadLibraryExA()      │
+             └─────────────────────────────────┘                           └─────────────────────────────────┘
 ```
 
 ## Executaveis de exemplo
@@ -137,4 +137,5 @@ do Visual Studio estejam disponiveis.
 Se voce possui apenas o codigo-fonte do OpenCV, compile seu modulo `core`
 separadamente com CMake (`-DBUILD_LIST=core`); use `-DWITH_ITT=ON` para
 reproduzir o teste de carregamento ITT do OpenCV Trace. Em seguida informe o
-`OpenCV_DIR` dessa build ao configurar este projeto. Execute `main` no diretorio `bin` do build para acessar o menu.
+`OpenCV_DIR` dessa build ao configurar este projeto.
+Execute `main` no diretorio `bin` do build para acessar o menu.
