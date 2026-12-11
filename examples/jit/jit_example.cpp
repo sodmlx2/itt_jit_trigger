@@ -1,10 +1,8 @@
 #include <cstring>
 #include <iostream>
-
 #include <jitprofiling.h>
 
-void runJitExample()
-{
+void runJitExample() {
 #if ITT_ARCH_BITS == 32
     const char* profilerVariable = "INTEL_JIT_PROFILER32";
 #else

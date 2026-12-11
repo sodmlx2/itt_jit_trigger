@@ -6,27 +6,34 @@ message(STATUS "CMake generator: ${CMAKE_GENERATOR}")
 message(STATUS "C compiler: ${CMAKE_C_COMPILER_ID} (${CMAKE_C_COMPILER})")
 message(STATUS "C++ compiler: ${CMAKE_CXX_COMPILER_ID} (${CMAKE_CXX_COMPILER})")
 
+# Set C/C++ language standards.
 set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 
+# variables to locate OpenCV and ITTNotify sources.
+# These can be set via environment variables or CMake cache variables.
 set(OPENCV_SOURCE_DIR "" CACHE PATH "Path to an OpenCV source checkout")
 set(ITTNOTIFY_SOURCE_DIR "" CACHE PATH "Path to OpenCV's 3rdparty/ittnotify/src/ittnotify")
 
+# Find OpenCV core library via CMake config files.
 if(NOT OpenCV_DIR AND DEFINED ENV{OpenCV_DIR})
     set(OpenCV_DIR "$ENV{OpenCV_DIR}")
 endif()
 
+# Find OpenCV source directory via environment variable or relative path.
 if(NOT OPENCV_SOURCE_DIR AND DEFINED ENV{OPENCV_SOURCE_DIR})
     set(OPENCV_SOURCE_DIR "$ENV{OPENCV_SOURCE_DIR}")
 endif()
 
+# Find ITTNotify source directory via environment variable or relative path.
 if(NOT ITTNOTIFY_SOURCE_DIR AND DEFINED ENV{ITTNOTIFY_SOURCE_DIR})
     set(ITTNOTIFY_SOURCE_DIR "$ENV{ITTNOTIFY_SOURCE_DIR}")
 endif()
 
+# Find OpenCV source directory via relative path.
 if(NOT OPENCV_SOURCE_DIR)
     foreach(_opencv_source_candidate
         "${CMAKE_CURRENT_SOURCE_DIR}/../opencv"
@@ -39,6 +46,7 @@ if(NOT OPENCV_SOURCE_DIR)
     endforeach()
 endif()
 
+# Find OpenCVConfig.cmake via relative path.
 if(NOT OpenCV_DIR)
     foreach(_opencv_config_candidate
         "${OPENCV_SOURCE_DIR}/build"
@@ -51,7 +59,10 @@ if(NOT OpenCV_DIR)
     endforeach()
 endif()
 
+# Find OpenCV core library via VCPKG.
 find_package(OpenCV CONFIG QUIET COMPONENTS core)
+
+# Find OpenCV core library via CMake config files.
 if(NOT OpenCV_FOUND)
     message(FATAL_ERROR
         "OpenCV core was not found. Build/install OpenCV core separately, then set "
